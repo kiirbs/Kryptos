@@ -77,11 +77,11 @@ This RFC does not define:
 
 | Chunk | Size | Description | State |
 |-------|------|-------------|-------|
-| Header | 8o | Bootstrap the parser | 🟢 OK | 
-| Crypto | Variable | Cryptografy information | 🟢 OK |
-| Metadata | Variable | Additional information | 🟢 OK |
-| Encrypted Data | Variable | Content | 🟢 OK |
-| Hash | Variable | Optional content fingerprint | 🟡 To be defined |
+| Header | 8o | Bootstrap the parser | OK | 
+| Crypto | Variable | Cryptografy information | OK |
+| Metadata | Variable | Additional information | OK |
+| Encrypted Data | Variable | Content | OK |
+| Hash | Variable | Optional content fingerprint | To be defined |
 
 ---
 
@@ -89,11 +89,11 @@ This RFC does not define:
 
 | Section | Size | Description | State | Endianness |
 |---------|------|-------------|-------|------------|
-| Magic Number | 4o | Format identifier | 🟢 OK | Yes |
-| Version | 1o | Software Version | 🟢 OK | No |
-| Header Size | 1o | Header size | 🟢 OK | No |
-| Algorithm | 1o | Used algorithm | 🟢 OK | No |
-| Flags | 1o | Bit flags | 🟡 To be defined | No |
+| Magic Number | 4o | Format identifier | OK | Yes |
+| Version | 1o | Software Version | OK | No |
+| Header Size | 1o | Header size | OK | No |
+| Algorithm | 1o | Used algorithm | OK | No |
+| Flags | 1o | Bit flags | To be defined | No |
 
 ---
 
@@ -101,9 +101,9 @@ This RFC does not define:
 
 | Section | Size | Description | State | Endianness |
 |---------|------|-------------|-------|------------|
-| Chunk Type | 1o | Chunk ID | 🟢 OK | No |
-| Chunk Size | 8o | Chunk size | 🟢 OK | Yes |
-| Content | Variable | Chunk content | 🟢 OK | Yes |
+| Chunk Type | 1o | Chunk ID | OK | No |
+| Chunk Size | 8o | Chunk size | OK | Yes |
+| Content | Variable | Chunk content | OK | Yes |
 
 ---
 
@@ -111,9 +111,9 @@ This RFC does not define:
 
 | Section | Size | Description | State | Endianness |
 |---------|------|-------------|-------|------------|
-| Field Type | 1o | Field ID | 🟢 OK | No |
-| Field Size | 8o | Field size | 🟢 OK | Yes |
-| Content | Variable | Field content | 🟢 OK | Yes |
+| Field Type | 1o | Field ID | OK | No |
+| Field Size | 8o | Field size | OK | Yes |
+| Content | Variable | Field content | OK | Yes |
 
 ---
 
@@ -269,8 +269,8 @@ KryptosFile
     - Guarantees uniqueness of each `CryptoFieldType`.
     - Provides lookup and size computation.
     - The Crypto Chunk is optional.
-    - It MUST be present when required by the selected algorithm.
-    - It MUST NOT be present when the selected algorithm does not require cryptographic parameters.
+    - It **MUST** be present when required by the selected algorithm.
+    - It **MUST NOT** be present when the selected algorithm does not require cryptographic parameters.
 
 - **`NonceGenerator`**
     - generate() always returns exactly 12 bytes.
@@ -290,18 +290,18 @@ KryptosFile
     - 256 bits key
     - 96 bits nonce
     - 128 bits tag
-    - AAD defined by Kryptos
+    - `AAD` defined by Kryptos
 
 - **Authentication / AAD**:
-    - Privacy: ChaCha20
-    - Authentication: Poly1305
+    - Privacy: `ChaCha20`
+    - Authentication: `Poly1305`
     - AAD = serialized Header 
             || serialized Metadata Chunk(s) 
             || serialized Crypto Chunk without AUTH_TAG
             *(The canonical binary representation defined by KPT is used.)*
 
 - **Hash Chunk**:
-    - `HashChunk` is not used for cryptographic authentication; authenticated integrity is provided by ChaCha20-Poly1305.
+    - `HashChunk` is not used for cryptographic authentication; authenticated integrity is provided by `ChaCha20-Poly1305`.
 
 ---
 
@@ -328,8 +328,8 @@ KryptosFile
     - A nonce **MUST** be unique for every encryption using the same key.
     - Kryptos **MUST** generate a fresh unique nonce for each encryption performed with the same key.
 - Each time a KPT file is encrypted, a new random session key is generated.
-- `AUTH_TAG` **MUST** appear exactly once when using ChaCha20-Poly1305.
-- `AUTH_TAG` **MUST NOT** be included in the AAD.
+- `AUTH_TAG` **MUST** appear exactly once when using `ChaCha20-Poly1305`.
+- `AUTH_TAG` **MUST NOT** be included in the `AAD`.
 - The `AUTH_TAG` **MUST** be the final authentication tag produced for the complete authenticated message.
 - Kryptos implementations **MUST** use a stateful nonce-generation strategy that guarantees this uniqueness.
 
@@ -387,7 +387,6 @@ Possible future extensions of the `.kpt` format include:
 - future format versions;
 - optional protocol-specific chunks defined by other Kryptos RFCs.
 
-These extensions are not part of the current specification and **MUST NOT**
-be assumed to exist by implementations of the current version.
+These extensions are not part of the current specification and **MUST NOT** be assumed to exist by implementations of the current version.
 
 ---
