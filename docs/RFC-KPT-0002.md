@@ -2953,7 +2953,7 @@ Removing protected authority membership MUST NOT delete the associated historica
 
 The registration and verification of protected authority credentials MUST be deterministically reconstructible from the authenticated Event Journal.
 
-The exact cryptographic proof-of-possession construction is defined by [RFC-KPT-0003](docs/RFC-KPT-0003.md).
+The exact cryptographic proof-of-possession construction is defined by [RFC-KPT-0003](RFC-KPT-0003.md).
 
 #### 20.4 Emergency Governance Conflicts — Proposed V1 Rules
 
@@ -3246,26 +3246,45 @@ The implementation MUST document the capabilities and security assumptions of it
 ### 21. Security Considerations
 
 - Compromised Root private key.
+
 - Non-secret Identity ID.
+
 - Event immutability.
+
 - Signature validation.
+
 - Nonce uniqueness.
+
 - Conflict handling.
+
 - `TrustBootstrap` risks.
+
 - `TOFU` first-contact risk.
+
 - Out-of-band fingerprint trust requirement.
-- Partial `Authorization` Liveness Risk: 
+
+- Partial `Authorization` Liveness Risk:
        - An incomplete Emergency authorization quorum may prevent otherwise legitimate future authority transitions when previously committed authorities cannot safely authorize competing candidates. 
+
        - V1 prioritizes prevention of conflicting authority transitions over guaranteed progress.
+
 - Single-Authority Availability Attack — Accepted V1 Limitation:
        - Under an `(N-1)-of-N` Emergency authorization policy, a single non-cooperating Emergency Authority cannot, by itself, prevent authorization when all remaining authorities are available and free to authorize the same operation.
+
        - However, if one honest authority has already issued an immutable Authorization Event for a competing transition from the same Emergency Authority Context, a single non-cooperating authority may prevent a subsequent emergency operation from reaching its required quorum.
+
        - This condition does not require conflicting authorization quorums or an `EMERGENCY_GOVERNANCE_CONFLICT`.
+
        - A compromised authority may attempt to exploit this limitation by inducing premature honest authorization commitments and subsequently refusing to cooperate with an urgent `ESCALATED_RECOVERY`.
+
        - The protocol MUST NOT interpret an incomplete authorization quorum as proof that its participants are available to authorize a different competing transition.
+
        - Emergency authorization procedures SHOULD coordinate the required participants and verify the exact proposed operation before irreversible Authorization Events are issued.
+
        - Conforming honest Emergency signers MUST prevent accidental authorization equivocation, including across process restarts, device failures, and recovery from persistent storage.
+
        - For V1, this availability risk is explicitly accepted. The protocol does not guarantee emergency recovery in the presence of incompatible partial authorization commitments and non-cooperating authorities.
+
 - Selective Event Withholding and Stale-State Acceptance.
 
 ---
@@ -3273,37 +3292,69 @@ The implementation MUST document the capabilities and security assumptions of it
 ### 22. Invariants
 
 - Events are immutable.
+
 - Every event has an Event ID.
+
 - Events belong to exactly one Identity ID.
+
 - Reception order does not define logical order.
+
 - `INVALID` events cannot become `VALID`.
+
 - `INCOMPLETE` events may become `VALID`.
+
 - A conflict MUST NOT be silently resolved.
+
 - Conflicting branches MUST NOT be deleted.
+
 - Dependents of unresolved conflicts are `BLOCKED`.
+
 - `ConflictResolution` is itself an authenticated `OperationRequest`.
+
 - Re-evaluation propagates to affected dependents.
+
 - Causal dependencies MUST NOT form cycles.
+
 - Trust is not inferred solely from cryptographic validity.
+
 - Private keys MUST NOT be stored in `IdentityStore`.
+
 - The protocol requires a **verifiable cryptographic signature** and specifies the algorithm used; the cryptographic suites and their parameters are defined in a dedicated cryptographic specification.
+
 - The recovery capability MUST remain usable when the Root it is intended to replace is compromised, but it cannot be guaranteed when the Emergency quorum is unavailable or locked by concurrent commitments.
+
 - Authorization state is monotonic with respect to quorum satisfaction: once an operation has satisfied its required authorization threshold, a later revocation **cannot** reduce the already satisfied authorization quorum.
+
 - A context-modifying operation MUST be authorized exclusively according to the Authority Context referenced by the operation, never according to the resulting context.
+
 - Every protected `OperationRequest` references exactly one immutable Authority Context.
+
 - Authorization is always evaluated against that referenced context, never against the resulting context.
+
 - Newly added authorities **cannot authorize** their own addition.
+
 - Authorities removed by an operation are eligible according to the old context until that operation takes effect.
+
 - Reaching an authorization threshold does not by itself make an operation `READY`.
+
 - The resulting authority state MUST satisfy all protocol invariants before the operation may become `READY`.
+
 - Authority-set membership **is distinct** from Component existence and ordinary `KeyDelegation`.
+
 - Root **cannot** unilaterally modify Recovery membership.
+
 - Root and Recovery **cannot** modify Emergency membership.
+
 - Emergency Authorities possess **only** `ESCALATED_RECOVERY` and `MANAGE_EMERGENCY`.
+
 - Emergency governance uses `N >= 4` and `(N-1)-of-N`.
+
 - `TrustBootstrap` is outside the internal authorization matrix.
+
 - Resolution and Effect States are derived and recomputable; event reception order MUST NOT affect their final value.
+
 - The Global Identity State MUST reflect the resolution of the authoritative identity core. Unrelated Events or Components MUST NOT affect it solely because their individual states are unresolved.
+
 - Authority Context IDs MUST be epoch-bound and MUST be derivable without circular dependencies.
 
 ---
